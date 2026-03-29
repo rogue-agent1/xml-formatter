@@ -1,8 +1,6 @@
-# xml-fmt
+# xml-formatter
 
-Format and query XML files.
-
-Zero dependencies. Python 3.8+.
+XML formatter and query tool. Zero-dependency, single-file Python CLI.
 
 ## Usage
 

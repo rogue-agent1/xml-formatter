@@ -1,11 +1,31 @@
-#!/usr/bin/env python3
-"""xml_fmt - Format and query XML files."""
-import sys, xml.dom.minidom, xml.etree.ElementTree as ET
-if __name__ == "__main__":
-    if len(sys.argv) < 2: print("Usage: xml_fmt <file> [xpath]"); sys.exit(1)
-    if len(sys.argv) == 2:
-        with open(sys.argv[1]) as f: print(xml.dom.minidom.parseString(f.read()).toprettyxml(indent="  "))
+import sys, argparse
+from xml.dom.minidom import parseString
+from xml.etree import ElementTree as ET
+
+def main():
+    p = argparse.ArgumentParser(description="XML formatter")
+    sub = p.add_subparsers(dest="cmd")
+    sub.add_parser("fmt").add_argument("file", nargs="?")
+    q = sub.add_parser("query")
+    q.add_argument("file"); q.add_argument("xpath")
+    sub.add_parser("validate").add_argument("file")
+    args = p.parse_args()
+    if args.cmd == "fmt":
+        xml = open(args.file).read() if args.file else sys.stdin.read()
+        print(parseString(xml).toprettyxml(indent="  "))
+    elif args.cmd == "query":
+        tree = ET.parse(args.file)
+        for elem in tree.findall(args.xpath):
+            if elem.text: print(elem.text.strip())
+            else: print(ET.tostring(elem, encoding="unicode"))
+    elif args.cmd == "validate":
+        try:
+            ET.parse(args.file)
+            print("Valid XML")
+        except ET.ParseError as e:
+            print(f"Invalid: {e}")
     else:
-        tree = ET.parse(sys.argv[1])
-        for el in tree.findall(sys.argv[2]):
-            print(el.text if el.text else ET.tostring(el, encoding="unicode"))
+        p.print_help()
+
+if __name__ == "__main__":
+    main()
